@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Qodana Scan
-        uses: JetBrains/qodana-action@13e3acbbaeb2cbfc37893b98e74594985edf42eb
+        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
         with:
@@ -41,6 +41,6 @@ jobs:
           push-fixes: 'none'
 
       - name: Qodana Quality Report
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
