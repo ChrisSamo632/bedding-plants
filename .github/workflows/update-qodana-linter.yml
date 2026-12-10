@@ -1,0 +1,84 @@
+name: Update Qodana linter
+
+on:
+  workflow_dispatch: { }
+  schedule:
+    - cron: '17 8 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Check for a newer linter
+        id: linter
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          image = "jetbrains/qodana-jvm-community"
+          tag_pattern = re.compile(r"[0-9]{4}\.[0-9]+(?:\.[0-9]+)?")
+          config = Path("qodana.yaml")
+          contents = config.read_text()
+          pattern = re.compile(
+              rf"^(linter:[ \t]*{re.escape(image)}:)({tag_pattern.pattern})([ \t]*(?:#.*)?)$",
+              re.MULTILINE,
+          )
+          matches = list(pattern.finditer(contents))
+          if len(matches) != 1:
+              raise ValueError("Expected exactly one versioned Qodana linter in qodana.yaml")
+          current = matches[0].group(2)
+
+          tags = set()
+          page = 1
+          while True:
+              url = f"https://hub.docker.com/v2/repositories/{image}/tags?page_size=100&page={page}"
+              with urlopen(url, timeout=30) as response:
+                  data = json.load(response)
+              tags.update(
+                  tag["name"] for tag in data["results"]
+                  if tag["tag_status"] == "active" and tag_pattern.fullmatch(tag["name"])
+              )
+              if not data["next"]:
+                  break
+              page += 1
+
+          if not tags:
+              raise ValueError("Docker Hub returned no active stable Qodana tags")
+          if current not in tags:
+              print(f"::warning::Configured Qodana tag {current} was not found on Docker Hub")
+
+          def version(tag):
+              parts = tuple(map(int, tag.split(".")))
+              return parts + (0,) * (3 - len(parts))
+
+          latest = max(tags, key=lambda tag: (version(tag), len(tag)))
+          if version(latest) > version(current):
+              config.write_text(pattern.sub(lambda match: match.group(1) + latest + match.group(3), contents))
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  output.write(f"version={latest}\n")
+              print(f"Updating Qodana linter from {current} to {latest}")
+          else:
+              print(f"No newer Qodana linter tag than {current}")
+          PY
+
+      - name: Create pull request
+        if: steps.linter.outputs.version != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          branch: automation/update-qodana-linter
+          commit-message: "Update Qodana linter to ${{ steps.linter.outputs.version }}"
+          title: "Update Qodana linter to ${{ steps.linter.outputs.version }}"
+          body: "Updates the Qodana linter image to the latest stable Docker Hub tag."

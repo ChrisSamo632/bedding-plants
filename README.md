@@ -81,6 +81,13 @@ request) fails on any finding from:
 
 CodeQL, Semgrep, Qodana and dependency review continue to run as separate workflows.
 
+The **Update Qodana linter** workflow checks Docker Hub weekly and opens a pull
+request for a newer stable linter image; Dependabot separately updates the Qodana
+action. The repository must allow GitHub Actions to create pull requests. Pull
+requests created with `GITHUB_TOKEN` do not automatically trigger other workflows,
+so run the required checks manually or use an appropriately configured GitHub App
+token if automatic checks are needed.
+
 VS Code uses the same rules: `.editorconfig` and `.vscode/settings.json` apply the
 Spotless whitespace and import rules on save, `.vscode/extensions.json` recommends the
 extensions, and `.vscode/tasks.json` has tasks that run the exact Maven goals above
