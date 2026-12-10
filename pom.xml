@@ -56,7 +56,7 @@
         <!-- code quality tooling -->
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <pmd.version>7.29.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
         <findsecbugs-plugin.version>1.14.0</findsecbugs-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
@@ -159,7 +159,7 @@
         <dependency>
             <groupId>org.apache.tomcat.embed</groupId>
             <artifactId>tomcat-embed-core</artifactId>
-            <version>11.0.29</version>
+            <version>11.0.30</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -352,7 +352,7 @@
         <dependency>
             <groupId>io.github.classgraph</groupId>
             <artifactId>classgraph</artifactId>
-            <version>4.8.201</version>
+            <version>6.0.2</version>
         </dependency>
 
         <!-- Swagger -->
