@@ -18,9 +18,15 @@ bash ./run-local.sh
 
 The Google Maps key must have the Geocoding, Static Maps, and Distance Matrix APIs
 enabled. Distance Matrix requests may incur Google Maps Platform charges. The
-database password is for the existing encrypted development H2 database. For
-non-interactive use, define both environment variables before starting the
-application; do not put their values in tracked files.
+development profile encrypts the H2 database at `./data/sales`. Enter
+`BEDDING_PLANTS_DB_PASSWORD` as **file password, one space, user password**
+on a single line. For a new database, choose both passwords and keep them for
+future runs. For an existing database, use the original pair.
+
+If you run `./mvnw clean spring-boot:run` directly, export both environment
+variables first. Maven skips the prompts. A missing space causes H2 error
+`90050`, followed by Hibernate's "Unable to determine Dialect" message.
+Keep credentials out of tracked files.
 
 Application configuration is in `application.yaml`, with development and
 release overrides in `application-dev.yaml` and `application-release.yaml`.
